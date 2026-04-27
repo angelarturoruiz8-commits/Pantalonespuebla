@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo Sudaderas NBA</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --red: #CE1141;
+    --gold: #FDB927;
+    --lakers-purple: #552583;
+    --gray: #1a1a1a;
+    --light: #f0f0f0;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--black);
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 20% 50%, rgba(206,17,65,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 60% at 80% 50%, rgba(85,37,131,0.18) 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  .cover-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+  }
+
+  .cover-noise {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .cover-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .cover-eyebrow {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 300;
+    font-size: clamp(12px, 2vw, 16px);
+    letter-spacing: 0.5em;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .cover-title-wrap {
+    position: relative;
+    display: inline-block;
+    animation: fadeUp 0.9s 0.1s ease both;
+  }
+
+  .cover-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 14vw, 180px);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    background: linear-gradient(135deg, #fff 30%, rgba(255,255,255,0.5) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+  }
+
+  .cover-title span.red {
+    background: linear-gradient(135deg, var(--red) 0%, #ff4d6d 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cover-title span.purple {
+    background: linear-gradient(135deg, #a855f7 0%, var(--lakers-purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cover-subtitle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 7vw, 90px);
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.85);
+    animation: fadeUp 1s 0.2s ease both;
+    margin-top: 4px;
+  }
+
+  .cover-line {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--red), var(--lakers-purple));
+    margin: 28px auto;
+    animation: expandLine 1s 0.5s ease both;
+  }
+
+  .cover-desc {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(14px, 2.5vw, 18px);
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    animation: fadeUp 1s 0.6s ease both;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: fadeIn 1.5s 1s ease both;
+  }
+
+  .scroll-hint span {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+
+  .scroll-arrow {
+    width: 20px;
+    height: 20px;
+    border-right: 2px solid rgba(255,255,255,0.3);
+    border-bottom: 2px solid rgba(255,255,255,0.3);
+    transform: rotate(45deg);
+    animation: bounce 1.5s infinite;
+  }
+
+  /* ── SECTION DIVIDER ── */
+  .section-divider {
+    padding: 80px 40px 20px;
+    position: relative;
+  }
+
+  .section-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.6em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .section-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 100px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+  }
+
+  .section-name.bulls { color: var(--red); }
+  .section-name.lakers {
+    background: linear-gradient(135deg, var(--gold), #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── PRODUCT CARDS ── */
+  .products-section {
+    padding: 20px 40px 80px;
+  }
+
+  .product-card {
+    background: var(--gray);
+    border-radius: 4px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-bottom: 32px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  .product-card.reverse { direction: rtl; }
+  .product-card.reverse > * { direction: ltr; }
+
+  .product-img-wrap {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+  }
+
+  .product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+    display: block;
+  }
+
+  .product-card:hover .product-img-wrap img {
+    transform: scale(1.04);
+  }
+
+  .img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent 60%, var(--gray));
+    z-index: 1;
+  }
+
+  .product-card.reverse .img-overlay {
+    background: linear-gradient(to left, transparent 60%, var(--gray));
+  }
+
+  .product-info {
+    padding: 48px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .product-team-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .team-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .team-dot.bulls { background: var(--red); }
+  .team-dot.lakers { background: var(--gold); }
+
+  .product-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--white);
+  }
+
+  .product-desc {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.03em;
+    max-width: 340px;
+  }
+
+  .product-desc strong {
+    color: rgba(255,255,255,0.8);
+    font-weight: 600;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 20px 0;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .spec-label {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+  }
+
+  .spec-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .price-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .price-label {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+  }
+
+  .price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .price.bulls { color: var(--red); }
+  .price.lakers { color: var(--gold); }
+
+  .price-currency {
+    font-size: 0.45em;
+    vertical-align: super;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .sizes-wrap {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .size-chip {
+    width: 38px;
+    height: 38px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.6);
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .size-chip:hover {
+    border-color: rgba(255,255,255,0.5);
+    color: var(--white);
+  }
+
+  /* NBA BADGE */
+  .nba-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 2px;
+    padding: 6px 12px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    z-index: 2;
+  }
+
+  /* DETAIL CARD (back of garment) */
+  .detail-card {
+    background: #111;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 40px;
+    margin-bottom: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .detail-img-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .detail-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+
+  .detail-card:hover .detail-img-wrap img {
+    transform: scale(1.04);
+  }
+
+  .detail-content {
+    padding: 0 0 0 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .detail-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(24px, 3vw, 36px);
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.05em;
+  }
+
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.5;
+  }
+
+  .feature-list li::before {
+    content: '—';
+    flex-shrink: 0;
+    font-size: 12px;
+    margin-top: 3px;
+  }
+
+  .feature-list.bulls li::before { color: var(--red); }
+  .feature-list.lakers li::before { color: var(--gold); }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 40px;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.2em;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .footer-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes expandLine {
+    from { width: 0; opacity: 0; }
+    to   { width: 80px; opacity: 1; }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: rotate(45deg) translateY(0); }
+    50% { transform: rotate(45deg) translateY(6px); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .product-card,
+    .product-card.reverse,
+    .detail-card {
+      grid-template-columns: 1fr;
+      direction: ltr;
+    }
+
+    .product-img-wrap { aspect-ratio: 4/3; }
+    .img-overlay { background: linear-gradient(to top, var(--gray) 0%, transparent 50%) !important; }
+
+    .product-info,
+    .detail-content {
+      padding: 32px 24px;
+    }
+
+    .products-section,
+    .section-divider { padding-left: 20px; padding-right: 20px; }
+
+    .detail-card { padding: 24px; }
+    .detail-content { padding: 24px 0 0 0; }
+
+    footer { padding: 40px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ PORTADA ══════════════ -->
+<section class="cover">
+  <div class="cover-grid"></div>
+  <div class="cover-noise"></div>
+  <div class="cover-content">
+    <p class="cover-eyebrow">Colección Exclusiva · NBA · 2025</p>
+    <div class="cover-title-wrap">
+      <span class="cover-title">
+        <span class="red">CAT</span><span class="purple">ÁL</span>OGO
+      </span>
+    </div>
+    <div class="cover-subtitle">Sudaderas</div>
+    <div class="cover-line"></div>
+    <p class="cover-desc">Producto Oficial NBA &nbsp;·&nbsp; Calidad Premium &nbsp;·&nbsp; Estilo Urbano</p>
+  </div>
+  <div class="scroll-hint">
+    <span>Ver colección</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+
+<!-- ══════════════ CHICAGO BULLS ══════════════ -->
+<div class="section-divider">
+  <p class="section-label">Equipo 01</p>
+  <h2 class="section-name bulls">Chicago Bulls</h2>
+</div>
+
+<div class="products-section">
+
+  <!-- BULLS HOODIE – FRONTAL -->
+  <div class="product-card">
+    <div class="product-img-wrap">
+      <img src="/mnt/user-data/uploads/IMG_2101_jpeg.webp" alt="Chicago Bulls Hoodie Frente">
+      <div class="img-overlay"></div>
+    </div>
+    <div class="product-info">
+      <div class="product-team-tag">
+        <span class="team-dot bulls"></span>
+        Chicago Bulls · NBA Oficial
+      </div>
+      <h3 class="product-name">Hoodie<br>Streetwear<br>Edition</h3>
+      <p class="product-desc">
+        Sudadera pullover con capucha de alto gramaje. Confeccionada en
+        <strong>100% algodón fleece</strong> de tejido denso que garantiza
+        calor y confort superior. Bolsillo canguro al frente.
+        Acabados de punto en puños y dobladillo para mayor durabilidad.
+        Logo bordado en relieve en el pecho izquierdo.
+      </p>
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Material</span>
+          <span class="spec-value">100% Algodón</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Tipo</span>
+          <span class="spec-value">Pullover Hoodie</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Acabado</span>
+          <span class="spec-value">Bordado 3D</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Licencia</span>
+          <span class="spec-value">NBA Oficial</span>
+        </div>
+      </div>
+      <div class="price-row">
+        <div class="price-block">
+          <span class="price-label">Precio</span>
+          <span class="price bulls"><span class="price-currency">$</span>750</span>
+        </div>
+        <div>
+          <p class="spec-label" style="margin-bottom:8px">Tallas disponibles</p>
+          <div class="sizes-wrap">
+            <div class="size-chip">CH</div>
+            <div class="size-chip">M</div>
+            <div class="size-chip">G</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nba-badge">NBA · Oficial</div>
+  </div>
+
+  <!-- BULLS HOODIE – TRASERA (detalle) -->
+  <div class="detail-card">
+    <div class="detail-img-wrap">
+      <img src="/mnt/user-data/uploads/IMG_2103.jpeg" alt="Chicago Bulls Hoodie Trasera">
+    </div>
+    <div class="detail-content">
+      <h4 class="detail-title">Diseño Trasero<br>Emblemático</h4>
+      <ul class="feature-list bulls">
+        <li>Letras "CB" en gran formato bordadas con relieve 3D tone-on-tone en la espalda completa</li>
+        <li>Logotipo del toro Chicago Bulls bordado en rojo y blanco sobre las letras</li>
+        <li>Texto "Chicago Bulls · Est. 1966" en tipografía deportiva moderna</li>
+        <li>Detalles de líneas rojas en zigzag que aportan energía y dinamismo al diseño</li>
+        <li>Etiqueta oficial NBA cosida en la parte inferior derecha</li>
+        <li>Capucha amplia con cordón ajustable a tono</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══════════════ LOS ANGELES LAKERS ══════════════ -->
+<div class="section-divider">
+  <p class="section-label">Equipo 02</p>
+  <h2 class="section-name lakers">Los Angeles Lakers</h2>
+</div>
+
+<div class="products-section">
+
+  <!-- LAKERS CREWNECK – FRONTAL -->
+  <div class="product-card reverse">
+    <div class="product-img-wrap">
+      <img src="/mnt/user-data/uploads/IMG_2098_jpeg.webp" alt="LA Lakers Crewneck Frente">
+      <div class="img-overlay"></div>
+    </div>
+    <div class="product-info">
+      <div class="product-team-tag">
+        <span class="team-dot lakers"></span>
+        Los Angeles Lakers · NBA Oficial
+      </div>
+      <h3 class="product-name">Crewneck<br>Monogram<br>Edition</h3>
+      <p class="product-desc">
+        Sudadera crewneck de cuello redondo en colorway exclusivo
+        <strong>Smoky Purple</strong>. Fabricada en
+        <strong>algodón francés de alta densidad</strong> con textura
+        jacquard. El tejido estructurado presenta el monograma "LA"
+        repetido en toda la prenda de forma tonal,
+        aportando profundidad visual sin sacrificar elegancia.
+      </p>
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Material</span>
+          <span class="spec-value">Algodón Francés</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Tipo</span>
+          <span class="spec-value">Crewneck</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Textura</span>
+          <span class="spec-value">Jacquard Tonal</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Licencia</span>
+          <span class="spec-value">NBA Oficial</span>
+        </div>
+      </div>
+      <div class="price-row">
+        <div class="price-block">
+          <span class="price-label">Precio</span>
+          <span class="price lakers"><span class="price-currency">$</span>700</span>
+        </div>
+        <div>
+          <p class="spec-label" style="margin-bottom:8px">Tallas disponibles</p>
+          <div class="sizes-wrap">
+            <div class="size-chip">M</div>
+            <div class="size-chip">G</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nba-badge">NBA · Oficial</div>
+  </div>
+
+  <!-- LAKERS CREWNECK – TRASERA (detalle) -->
+  <div class="detail-card">
+    <div class="detail-img-wrap">
+      <img src="/mnt/user-data/uploads/IMG_2100_jpeg.webp" alt="LA Lakers Crewneck Trasera">
+    </div>
+    <div class="detail-content">
+      <h4 class="detail-title">Detalles de<br>Fabricación</h4>
+      <ul class="feature-list lakers">
+        <li>Patrón jacquard "LA" repetido en toda la prenda, tejido tonal para efecto monocromático de lujo</li>
+        <li>Parche bordado de los Lakers en frente: logo clásico en dorado, morado y blanco</li>
+        <li>Cuello redondo acanalado de doble capa que mantiene su forma lavado tras lavado</li>
+        <li>Puños y dobladillo en canalé elástico de alta recuperación, sin deformación</li>
+        <li>Etiqueta NBA en el cuello y parche oficial en la manga derecha</li>
+        <li>Color Smoky Purple exclusivo de temporada, difícil de conseguir en el mercado</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-logo">SUDADERAS NBA</div>
+  <p class="footer-text">Producto 100% Oficial · NBA Licensed Product · Hecho para Fans Auténticos</p>
+  <p class="footer-text" style="margin-top:4px; font-size:11px; opacity:0.5;">Para pedidos contacta a tu vendedor · Precios en MXN</p>
+</footer>
+
+</body>
+</html>
